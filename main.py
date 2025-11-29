@@ -6,7 +6,7 @@ SIZE = 400
 CELL_SIZE = SIZE // GRID_CELLS
 POP_SIZE = 100
 GENERATIONS = 4000
-MUT_RATE = 0.10
+MUT_RATE = 0.03
 
 root = tk.Tk()
 root.title("Genetic Algorithm PixelArt")
@@ -58,7 +58,6 @@ def fitness(individual, target):
                 score += 1
     return score
 
-
 def mutation(individual, rate=MUT_RATE):
     for y in range(GRID_CELLS):
         for x in range(GRID_CELLS):
@@ -73,12 +72,31 @@ def crossover(parent1, parent2):
     return parent1[:cut] + parent2[cut:]
 '''
 
-
+'''
 def crossover(parent1, parent2):
     child = [[0]*GRID_CELLS for _ in range(GRID_CELLS)]
     for y in range(GRID_CELLS):
         for x in range(GRID_CELLS):
             if random.random() < 0.5:
+                child[y][x] = parent1[y][x]
+            else:
+                child[y][x] = parent2[y][x]
+    return child
+'''
+
+def crossover(parent1, parent2):
+    child = [[0]*GRID_CELLS for _ in range(GRID_CELLS)]
+    for y in range(GRID_CELLS):
+        for x in range(GRID_CELLS):
+            s = 0
+            # Nachbarschaft des Pixels aus parent1
+            for dy in [-1, 0, 1]:
+                for dx in [-1, 0, 1]:
+                    ny, nx = y + dy, x + dx
+                    if 0 <= ny < GRID_CELLS and 0 <= nx < GRID_CELLS:
+                        s += parent1[ny][nx]
+            # Wenn lokale Mehrheit in Parent1 schwarz → übernehmen
+            if s >= 5:
                 child[y][x] = parent1[y][x]
             else:
                 child[y][x] = parent2[y][x]
@@ -106,7 +124,7 @@ def crossover(parent1, parent2):
 '''
 
 
-def select(population, target, k=3):
+def select(population, target, k=5):
     fighters = random.sample(population, k)
     fighters.sort(key=lambda ind: fitness(ind, target), reverse=True)
     return fighters[0]
