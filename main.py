@@ -1,11 +1,11 @@
 import tkinter as tk
 import random
 
-GRID_CELLS = 8
+GRID_CELLS = 10
 SIZE = 400
 CELL_SIZE = SIZE // GRID_CELLS
-POP_SIZE = 100
-GENERATIONS = 4000
+POP_SIZE = 80
+GENERATIONS = 1000
 MUT_RATE = 0.03
 
 root = tk.Tk()
