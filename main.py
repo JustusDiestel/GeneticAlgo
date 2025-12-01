@@ -1,10 +1,10 @@
 import tkinter as tk
 import random
 
-GRID_CELLS = 10
+GRID_CELLS = 40
 SIZE = 400
 CELL_SIZE = SIZE // GRID_CELLS
-POP_SIZE = 80
+POP_SIZE = 50
 GENERATIONS = 1000
 MUT_RATE = 0.03
 
@@ -19,7 +19,7 @@ canvas_target.grid(row=0, column=0, padx=10, pady=10)
 canvas_best = tk.Canvas(root, bg="lightgray", width=SIZE, height=SIZE)
 canvas_best.grid(row=0, column=1, padx=10, pady=10)
 
-pixels = [[0 for _ in range(GRID_CELLS)] for _ in range(GRID_CELLS)]
+pixels = [[0 for i in range(GRID_CELLS)] for j in range(GRID_CELLS)]
 
 
 def draw_grid(canvas):
@@ -47,7 +47,7 @@ def on_click(event):
 
 
 def create_individual():
-    return [[random.randint(0, 1) for _ in range(GRID_CELLS)] for _ in range(GRID_CELLS)]
+    return [[random.randint(0, 1) for i in range(GRID_CELLS)] for r in range(GRID_CELLS)]
 
 
 def fitness(individual, target):
@@ -84,22 +84,51 @@ def crossover(parent1, parent2):
     return child
 '''
 
+'''
 def crossover(parent1, parent2):
-    child = [[0]*GRID_CELLS for _ in range(GRID_CELLS)]
+    child = [[0]*GRID_CELLS for i in range(GRID_CELLS)]
     for y in range(GRID_CELLS):
         for x in range(GRID_CELLS):
             s = 0
-            # Nachbarschaft des Pixels aus parent1
+            b = 0
             for dy in [-1, 0, 1]:
                 for dx in [-1, 0, 1]:
                     ny, nx = y + dy, x + dx
                     if 0 <= ny < GRID_CELLS and 0 <= nx < GRID_CELLS:
                         s += parent1[ny][nx]
-            # Wenn lokale Mehrheit in Parent1 schwarz → übernehmen
-            if s >= 5:
+                    else:
+                        b += 1
+            if s >= (9 // 2 - b ) + 1:
                 child[y][x] = parent1[y][x]
             else:
                 child[y][x] = parent2[y][x]
+    return child
+'''
+
+def crossover(parent1, parent2):
+    child = [[0]*GRID_CELLS for _ in range(GRID_CELLS)]
+
+    for y in range(GRID_CELLS):
+        for x in range(GRID_CELLS):
+            s1 = 0
+            s2 = 0
+
+            # lokales Voting aus beiden Eltern
+            for dy in [-1, 0, 1]:
+                for dx in [-1, 0, 1]:
+                    ny, nx = y + dy, x + dx
+                    if 0 <= ny < GRID_CELLS and 0 <= nx < GRID_CELLS:
+                        s1 += parent1[ny][nx]
+                        s2 += parent2[ny][nx]
+
+            # Mehrheit zählt
+            if s1 > s2:
+                child[y][x] = parent1[y][x]
+            elif s2 > s1:
+                child[y][x] = parent2[y][x]
+            else:
+                child[y][x] = random.choice([parent1[y][x], parent2[y][x]])
+
     return child
 
 
@@ -141,7 +170,7 @@ def draw_best(individual):
 
 def evolve():
     target = pixels
-    population = [create_individual() for _ in range(POP_SIZE)]
+    population = [create_individual() for i in range(POP_SIZE)]
 
     for gen in range(GENERATIONS):
         population.sort(key=lambda ind: fitness(ind, target), reverse=True)
